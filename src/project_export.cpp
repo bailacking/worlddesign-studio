@@ -12,7 +12,18 @@
 #include <windows.h>
 #include <bcrypt.h>
 // clang-format on
+#elif defined(WDS_POSIX_EXPORT)
+#include <stdio.h>
+#if defined(__APPLE__)
+#include <CommonCrypto/CommonDigest.h>
+#include <mach-o/dyld.h>
+#else
+#include <fcntl.h>
+#include <openssl/evp.h>
+#endif
+#endif
 
+#if defined(_WIN32) || defined(WDS_POSIX_EXPORT)
 #include <algorithm>
 #include <array>
 #include <fstream>
@@ -22,14 +33,14 @@
 #include <stdexcept>
 #include <vector>
 
-#include "windows_runtime_spec.hpp"
+#include "native_runtime_spec.hpp"
 #endif
 
 namespace wds::platform {
 namespace fs = std::filesystem;
 using Json = nlohmann::json;
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(WDS_POSIX_EXPORT)
 namespace {
 
 using namespace detail;
@@ -39,7 +50,7 @@ constexpr auto kit_manifest = "wds.runtime.json";
 constexpr std::uintmax_t max_metadata_bytes = 16 * 1024 * 1024;
 constexpr std::uintmax_t max_file_bytes = 64 * 1024 * 1024;
 constexpr std::uintmax_t max_bundle_bytes = 256 * 1024 * 1024;
-constexpr std::array kit_files{"Play.exe",
+constexpr std::array kit_files{native_player_name,
                                "licenses/wds.txt",
                                "licenses/nlohmann-json.txt",
                                "licenses/lodepng.txt",
@@ -56,6 +67,7 @@ struct ExportFailure {
   throw ExportFailure{code, std::move(location)};
 }
 
+#ifdef _WIN32
 struct Sha256Provider {
   BCRYPT_ALG_HANDLE algorithm = nullptr;
   Sha256Provider() {
@@ -64,15 +76,26 @@ struct Sha256Provider {
   }
   ~Sha256Provider() { BCryptCloseAlgorithmProvider(algorithm, 0); }
 };
+#endif
 
 std::string digest(const std::string& bytes) {
-  static const Sha256Provider provider;
   std::array<unsigned char, 32> hash{};
+#if defined(_WIN32)
+  static const Sha256Provider provider;
   if (BCryptHash(provider.algorithm, nullptr, 0,
                  reinterpret_cast<unsigned char*>(const_cast<char*>(bytes.data())),
                  static_cast<ULONG>(bytes.size()), hash.data(),
                  static_cast<ULONG>(hash.size())) != 0)
     fail("io_error", "SHA-256");
+#elif defined(__APPLE__)
+  if (!CC_SHA256(bytes.data(), static_cast<CC_LONG>(bytes.size()), hash.data()))
+    fail("io_error", "SHA-256");
+#else
+  unsigned int length = 0;
+  if (EVP_Digest(bytes.data(), bytes.size(), hash.data(), &length, EVP_sha256(), nullptr) != 1 ||
+      length != hash.size())
+    fail("io_error", "SHA-256");
+#endif
   constexpr std::string_view digits = "0123456789abcdef";
   std::string result;
   result.reserve(64);
@@ -98,15 +121,27 @@ Json file_entry(std::string_view path, const std::string& bytes) {
 }
 
 bool valid_runtime(const Json& metadata) {
-  if (!metadata.is_object() || !metadata.contains("system_dlls") ||
-      !metadata["system_dlls"].is_array() || metadata["system_dlls"].empty() ||
-      metadata.value("msvc", "").empty())
+  if (!metadata.is_object()) return false;
+#ifdef _WIN32
+  if (!metadata.contains("system_dlls") || !metadata["system_dlls"].is_array() ||
+      metadata["system_dlls"].empty() || metadata.value("msvc", "").empty())
     return false;
-  static const auto spec = parse_json(windows_runtime_spec);
+#else
+  if (!metadata.contains("system_libraries") || !metadata["system_libraries"].is_array() ||
+      metadata["system_libraries"].empty() || metadata.value("compiler", "").empty())
+    return false;
+#endif
+  static const auto spec = parse_json(native_runtime_spec);
   for (const auto& [name, value] : spec.items()) {
     // Earlier players can export scenes that use only the capabilities they advertise.
     if ((name == "behavior_format" || name == "terrain_format" || name == "workshop_format" ||
-         name == "voxel_format" || name == "world_ecology_format" || name == "expedition_format") &&
+         name == "voxel_format" || name == "world_ecology_format" || name == "expedition_format" ||
+         name == "survival_format" || name == "exposure_format" || name == "processing_format" ||
+         name == "story_format" || name == "interaction_format" ||
+         name == "voxel_dynamics_format" || name == "voxel_thermal_format" ||
+         name == "voxel_grade_format" || name == "inscription_format" ||
+         name == "expedition_rules_format" || name == "expedition_input_format" ||
+         name == "expedition_character_format") &&
         !metadata.contains(name))
       continue;
     if (!metadata.contains(name) || metadata[name] != value) return false;
@@ -162,7 +197,15 @@ class PackageStage {
 
   const fs::path& root() const { return root_; }
   void publish(const fs::path& destination) {
-    if (!MoveFileExW(root_.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH)) {
+#if defined(_WIN32)
+    const bool moved = MoveFileExW(root_.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH);
+#elif defined(__APPLE__)
+    const bool moved = renamex_np(root_.c_str(), destination.c_str(), RENAME_EXCL) == 0;
+#else
+    const bool moved =
+        renameat2(AT_FDCWD, root_.c_str(), AT_FDCWD, destination.c_str(), RENAME_NOREPLACE) == 0;
+#endif
+    if (!moved) {
       if (node(destination, true) != PathState::missing)
         fail("target_exists", portable(destination));
       fail("io_error", portable(destination));
@@ -190,7 +233,7 @@ fs::path export_destination(const fs::path& source, const fs::path& requested) {
 }
 
 bool valid_release_path(std::string_view path) {
-  if (path == "Play.exe" || path == "game/wds.project.json") return true;
+  if (path == native_player_name || path == "game/wds.project.json") return true;
   if (path.starts_with("game/")) return valid_path(path.substr(5));
   if (path.starts_with("licenses/")) return valid_path("assets/" + std::string(path.substr(9)));
   return false;
@@ -199,18 +242,32 @@ bool valid_release_path(std::string_view path) {
 }  // namespace
 
 fs::path executable_directory() {
+#if defined(_WIN32)
   std::wstring buffer(32768, L'\0');
   const auto length = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
   if (length == 0 || length >= buffer.size()) return {};
   buffer.resize(length);
   return fs::path(buffer).parent_path();
+#elif defined(__APPLE__)
+  std::string buffer(4096, '\0');
+  auto length = static_cast<std::uint32_t>(buffer.size());
+  if (_NSGetExecutablePath(buffer.data(), &length) != 0) {
+    buffer.resize(length);
+    if (_NSGetExecutablePath(buffer.data(), &length) != 0) return {};
+  }
+  std::error_code error;
+  return fs::canonical(fs::path(buffer.c_str()), error).parent_path();
+#else
+  std::error_code error;
+  return fs::read_symlink("/proc/self/exe", error).parent_path();
+#endif
 }
 #endif
 
 ExportResult export_project(const fs::path& project, std::uint64_t revision,
                             std::string_view target, const fs::path& destination) {
-#ifdef _WIN32
-  if (target != windows_export_target) return {"unsupported_export_target", std::string(target)};
+#if defined(_WIN32) || defined(WDS_POSIX_EXPORT)
+  if (target != native_export_target) return {"unsupported_export_target", std::string(target)};
   const auto opened = open_project(project);
   if (!opened.project) return {opened.code, opened.location};
   if (opened.project->revision != revision)
@@ -232,8 +289,8 @@ ExportResult export_project(const fs::path& project, std::uint64_t revision,
     if (expected.at("resources") != all_resources) fail("source_changed", manifest);
 
     const auto binary_dir = executable_directory();
-    if (binary_dir.empty()) fail("io_error", "wds_cli.exe");
-    const auto kit = binary_dir / "wds-runtime" / windows_export_target;
+    if (binary_dir.empty()) fail("io_error", "wds-runtime");
+    const auto kit = binary_dir / "wds-runtime" / native_export_target;
     if (node(kit.parent_path(), true) != PathState::ok || node(kit, true) != PathState::ok)
       fail("missing_runtime_dependency", portable(kit));
     auto metadata =
@@ -260,6 +317,11 @@ ExportResult export_project(const fs::path& project, std::uint64_t revision,
         fail("invalid_runtime_dependency", portable(kit / path));
       save(path, bytes);
     }
+#ifndef _WIN32
+    fs::permissions(stage / native_player_name,
+                    fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec,
+                    fs::perm_options::add);
+#endif
 
     const auto selected = resource_closure(source);
     auto projected = expected;
@@ -292,6 +354,18 @@ ExportResult export_project(const fs::path& project, std::uint64_t revision,
 
     if (scene.voxel_scene && !metadata.contains("voxel_format"))
       fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/voxel_format");
+    if (scene.voxel_scene && scene.voxel_scene->world.terrain() &&
+        scene.voxel_scene->world.terrain()->workyard() &&
+        !metadata.contains("voxel_dynamics_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/voxel_dynamics_format");
+    if (scene.voxel_scene && scene.voxel_scene->world.terrain() &&
+        scene.voxel_scene->world.terrain()->thermal_workyard() &&
+        !metadata.contains("voxel_thermal_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/voxel_thermal_format");
+    if (scene.voxel_scene && scene.voxel_scene->world.terrain() &&
+        scene.voxel_scene->world.terrain()->graded_workyard() &&
+        !metadata.contains("voxel_grade_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/voxel_grade_format");
     if (scene.session && scene.session->snapshot().behavior_state &&
         !metadata.contains("behavior_format"))
       fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/behavior_format");
@@ -302,6 +376,38 @@ ExportResult export_project(const fs::path& project, std::uint64_t revision,
       fail(route.code.c_str(), route.location);
     if (route.expedition && !metadata.contains("expedition_format"))
       fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/expedition_format");
+    if (route.expedition && route.expedition->rules().pack &&
+        !metadata.contains("expedition_rules_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/expedition_rules_format");
+    if (route.expedition && !route.expedition->rules().keys.empty() &&
+        !metadata.contains("expedition_input_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/expedition_input_format");
+    if (route.expedition && route.expedition->uses_character_rules() &&
+        !metadata.contains("expedition_character_format"))
+      fail("invalid_runtime_dependency",
+           portable(kit / kit_manifest) + "/expedition_character_format");
+    const bool survival = (route.expedition && route.expedition->uses_survival_rules()) ||
+                          (scene.session && scene.session->workshop() &&
+                           scene.session->workshop()->uses_survival_rules()) ||
+                          (scene.voxel_scene && scene.voxel_scene->workshop &&
+                           scene.voxel_scene->workshop->uses_survival_rules());
+    if (survival && !metadata.contains("survival_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/survival_format");
+    if (route.expedition && route.expedition->uses_exposure_rules() &&
+        !metadata.contains("exposure_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/exposure_format");
+    if (route.expedition && route.expedition->workshop().uses_processing_rules() &&
+        !metadata.contains("processing_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/processing_format");
+    if (route.expedition && route.expedition->workshop().uses_inscriptions() &&
+        !metadata.contains("inscription_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/inscription_format");
+    if (route.expedition && route.expedition->uses_story_rules() &&
+        !metadata.contains("story_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/story_format");
+    if (route.expedition && route.expedition->uses_interaction_rules() &&
+        !metadata.contains("interaction_format"))
+      fail("invalid_runtime_dependency", portable(kit / kit_manifest) + "/interaction_format");
     const bool frontier = scene.voxel_scene && scene.voxel_scene->world.terrain() &&
                           scene.voxel_scene->world.terrain()->frontier();
     const bool ecology =
@@ -350,13 +456,13 @@ ExportResult export_project(const fs::path& project, std::uint64_t revision,
 #endif
 }
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(WDS_POSIX_EXPORT)
 ExportResult verify_release(const fs::path& package) {
   try {
     const auto metadata =
         parse_json(required(package, release, "invalid_release", max_metadata_bytes));
     if (!metadata.is_object() || metadata.value("format_version", 0) != 1 ||
-        metadata.value("target", "") != windows_export_target ||
+        metadata.value("target", "") != native_export_target ||
         !valid_runtime(metadata.at("runtime")) || !metadata.at("files").is_array())
       fail("invalid_release", release);
     std::set<std::string> paths;

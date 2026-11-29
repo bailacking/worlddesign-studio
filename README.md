@@ -4,17 +4,24 @@
 
 WDS 是面向人类与 AI 共同创作的开放式游戏引擎与开发平台。项目以可组合的插件体系为基础，将图形界面、命令行、代码与可视化编辑连接到统一的项目模型和操作能力。
 
-> **Windows 工作台支持二维和三维方块项目的编辑、试玩和独立导出。** 工作台默认使用简体中文，可从 **设置 → 界面语言** 即时切换英文。
+**W32 工程预览**覆盖 Windows x64、Ubuntu 24.04 x64 和 macOS 15 arm64。三桌面可编辑、试玩和独立导出二维与三维方块项目。原创《风园》另有经过 Chrome 验证的 WebAssembly 试玩。
 
-## 体验现代工作台
+## 快速体验
 
-在 Windows x64 使用 MSVC 和 Qt 6.8 以上版本从源码构建。打开「四方汇流」示例的副本，在场景树选中 `drifter`，修改 **X 速度**，保存后用新修订试玩。[示例](examples/scene-editing/README.md) · [构建与运行](docs/engineering/development.md#运行现代工作台)
+| 想体验什么 | 从哪里开始 |
+| --- | --- |
+| 桌面工作台 | 从通过的 **Quality** 构建下载对应平台的工作台归档，完整解压后启动。打开随附的 `examples/w25-lab`，按 **F5** 试玩《风园》，再从 **项目** 菜单导出本机成品。[构建产物](https://github.com/bailacking/worlddesign-studio/actions/workflows/quality.yml?query=branch%3Amain) · [源码构建](docs/engineering/development.md#运行现代工作台) |
+| 浏览器试玩 | 从通过的 **Expedition replay** 运行下载 `wds-web-garden`，解压后通过本地 HTTP 打开，体验采集、种植、跨区往返和烹饪。[构建产物](https://github.com/bailacking/worlddesign-studio/actions/workflows/expedition.yml?query=branch%3Amain) · [运行与构建说明](examples/web-garden/README.md) |
+| 双类型原创样例 | 《大帅的方块世界》包含轨道、光照和水火交互。《铜脊接力》和《芦风博物队》可生成可续编的远征工程并导出。[方块世界](examples/voxel-workyard/README.md) · [原创远征](examples/w24-expeditions/README.md) |
 
-- **项目与资源**：新建或打开项目，按 ID、路径及类型筛选资源，查看引用，预览导入场景、数据、PNG 和 UTF-8 文本，重开后可查来源和图文预览。
-- **场景编辑**可在二维视口编辑实体与属性，也可在三维方块视口搭建地形、替换配色并撤销。
-- **AI 与命令行**可按修订读取、预览和提交项目改动。离线样例支持逐次确认、预算、暂停、撤权和人工接手。内容工具可展开规则、校验引用和按 ID 修补生成结果。 [受控 AI 样例](examples/w16-delivery/README.md#单独试用配色和-ai) · [内容生成](docs/engineering/development.md#生成与修补内容)
+Actions 归档是阶段试用包，下载随构建产物保留期开放。工作台默认使用简体中文，可从 **设置 → 界面语言** 即时切换英文。
 
-当前提供源码构建。从「风标接力」和「坡地营地」的示例命令可生成两个可续编工程和 Windows x64 独立游戏包。 [双类型样品](examples/w16-delivery/README.md) · [Windows 导出说明](docs/engineering/development.md#导出-windows-x64-游戏)
+## 当前能力
+
+- **项目与编辑**支持导入场景、数据、PNG 和 UTF-8 文本，在二维视口编辑实体，在方块视口编辑地形。工程是可携带的普通文件夹。[工作台](docs/architecture/workbench.md)
+- **行为与 AI 协作**通过共享操作按修订预览和提交改动。代码与节点图可编辑同一行为参数，离线适配器验证了授权、预算、暂停与人工接管。[同一参数的受控修改](examples/shared-behavior/README.md#同一参数的受控修改) · [受控 AI 样例](examples/w16-delivery/README.md#单独试用配色和-ai)
+- **Git 协作与插件**支持按稳定 ID 比对资源、逐字段解决冲突和恢复。工作台可安装、替换和卸载原生配色模块，并诊断版本兼容问题。[协作验证](docs/project/w25-w32-systems.md#w31-双工作树验证) · [插件 SDK](examples/plugin-sdk/README.md)
+- **桌面发布**在 Windows、Ubuntu 和 macOS 打包指定修订与依赖资源，独立播放器启动时校验 SHA-256 发布锁。[平台与交付](docs/architecture/platforms.md)
 
 ## 产品方向
 
@@ -41,13 +48,9 @@ WDS 是面向人类与 AI 共同创作的开放式游戏引擎与开发平台。
 
 ## 开发状态
 
-项目在 [GitHub 仓库](https://github.com/bailacking/worlddesign-studio) 维护。构建、测试及运行样例见 [开发指南](docs/engineering/development.md#运行-m0-样例)。
+主线包含 W1–W32 的阶段实现。W32 用同一个《风园》工程验证了三桌面安装、导出、包校验与图形启动。W30 两款原创远征各轮共覆盖 475 个站点、37 条配方和 144 条补给链，三个种子共检查 12 份 Windows 独立包。[逐周交付](docs/project/roadmap.md#周交付记录) · [W25–W32 验收证据](docs/project/w25-w32-systems.md)
 
-周交付记录已更新至 W24。种子方块场景包含群系、矿脉和村落，二维地块场景包含生态刷新和角色档案。两条原创远征可从空目录生成，修改规则后重新导出独立试玩。 [周交付记录](docs/project/roadmap.md#周交付记录) · [W17 样例](examples/w17-worlds/README.md) · [远征试玩步骤](examples/w24-expeditions/README.md)
-
-W24 在 Windows 通过 20 项回归和 16 份独立包检查，在 Ubuntu 24.04 与 macOS 15 通过无界面远征回放。Java 1.16.5 已补验主世界到下界的单向门户，《饥荒》历史版实测与两款参考的完整规模计时仍待补证。 [工程验收](docs/project/w18-w24-expeditions.md) · [参考验收台账](docs/project/w17-w24-reference-audit.md)
-
-W8 的第二台 Windows 机器与创作者签收、W12–W16 的发起人亲手验收仍待完成。 [W8 验收](docs/project/w8-acceptance.md) · [W16 验收](docs/project/w16-shared-delivery.md)
+待签收项包括 W8 的独立创作者和第二台 Windows、W12–W16 的发起人操作与真实模型用量、W29 的双实体设备联机和键盘输入，以及两款指定参考游戏的完整对照。历史《饥荒》候选构建 `198251` 仍待运行取证。[W8 验收](docs/project/w8-acceptance.md) · [W16 验收](docs/project/w16-shared-delivery.md) · [参考验收](docs/project/w17-w24-reference-audit.md)
 
 ## 开源与协作
 

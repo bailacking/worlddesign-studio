@@ -1,6 +1,6 @@
 function(export expected executable revision dest)
   execute_process(
-    COMMAND "${executable}" project export "${source}" "${revision}" windows-x64 "${dest}"
+    COMMAND "${executable}" project export "${source}" "${revision}" "${TARGET}" "${dest}"
     RESULT_VARIABLE status OUTPUT_VARIABLE result ERROR_VARIABLE error ENCODING UTF-8)
   string(JSON code ERROR_VARIABLE invalid GET "${result}" code)
   if(invalid OR NOT code STREQUAL expected OR
@@ -35,11 +35,12 @@ endif()
 file(SHA256 "${manifest}" manifest_before)
 file(SHA256 "${scene}" scene_before)
 
-file(COPY_FILE "${CLI}" "${clean}/wds_cli.exe")
-export(missing_runtime_dependency "${clean}/wds_cli.exe" 1 "${bundle}")
+get_filename_component(cli_name "${CLI}" NAME)
+file(COPY "${CLI}" DESTINATION "${clean}")
+export(missing_runtime_dependency "${clean}/${cli_name}" 1 "${bundle}")
 file(COPY "${KIT}" DESTINATION "${clean}/wds-runtime")
-file(APPEND "${clean}/wds-runtime/windows-x64/licenses/raylib.txt" "Modified")
-export(invalid_runtime_dependency "${clean}/wds_cli.exe" 1 "${bundle}")
+file(APPEND "${clean}/wds-runtime/${TARGET}/licenses/raylib.txt" "Modified")
+export(invalid_runtime_dependency "${clean}/${cli_name}" 1 "${bundle}")
 export(revision_conflict "${CLI}" 0 "${bundle}")
 export(invalid_export_destination "${CLI}" 1 "${source}/unused-package")
 if(EXISTS "${bundle}" OR EXISTS "${source}/unused-package")
@@ -71,8 +72,13 @@ if(stages)
 endif()
 
 function(check_package expected)
+  if("${TARGET}" STREQUAL "windows-x64")
+    set(clean_env "PATH=$ENV{SystemRoot}/System32")
+  else()
+    set(clean_env "PATH=/usr/bin:/bin")
+  endif()
   execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E env "PATH=$ENV{SystemRoot}/System32" "${bundle}/Play.exe" --check
+    COMMAND "${CMAKE_COMMAND}" -E env "${clean_env}" "${bundle}/${PLAYER}" --check
     WORKING_DIRECTORY "${clean}" RESULT_VARIABLE status TIMEOUT 10)
   if(NOT status STREQUAL "${expected}")
     message(FATAL_ERROR "Player startup check returned ${status}, expected ${expected}")

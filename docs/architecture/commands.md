@@ -65,7 +65,9 @@ OPS-01 确定平台操作的公共语义。GUI、CLI 与 Agent 将参数转成�
 
 `project.play` 接收目录、预期修订号和运行步数（0 到 600），读取入口场景并返回修订、场景 ID、步数和实体状态。交互场景按空输入步进并额外返回 `outcome`，提前结束时报告实际执行步数。修订冲突返回当前修订号，场景和精灵诊断带资源相对路径及字段位置。该操作只读取源项目。 [场景与试玩会话](runtime.md#场景与试玩会话-v1)
 
-`project.export` 接收项目目录、预期修订、`windows-x64` 和新成品目录。成功返回实际修订、绝对目标路径以及收录的资源数。操作声明 `writes_project: false`、`writes_destination: true`。缺少本机运行套件或其中的文件时返回 `missing_runtime_dependency` 和缺件路径，文件与套件锁不一致返回 `invalid_runtime_dependency`，目标已存在返回 `target_exists`。 [Windows x64 发布包](platforms.md#windows-x64-发布包)
+`project.export` 接收项目目录、预期修订、本机支持的目标和新成品目录。目标为 `windows-x64`、`linux-x64` 或 `macos-arm64`，取决于构建平台和运行套件。成功返回实际修订、绝对目标路径以及收录的资源数。操作声明 `writes_project: false`、`writes_destination: true`。缺少本机运行套件或其中的文件时返回 `missing_runtime_dependency` 和缺件路径，文件与套件锁不一致返回 `invalid_runtime_dependency`，目标已存在返回 `target_exists`。 [桌面发布包](platforms.md#桌面发布包)
+
+`behavior.parameter.set` 用参数名、当前整数值 `expected_value`、目标整数值 `value` 和工程修订在代码或节点图中预览、提交和恢复同一规则变更。提交需要项目写权限。参数在原修订被外部编辑后返回 `scene_content_conflict`。可用 `capture_change` 取得 `scene.restore` 所需的回执。 [滑翔规则示例](../../examples/shared-behavior/README.md)
 
 `scene.inspect` 对应 `project scene DIRECTORY REVISION`。二维项目返回入口实体的初始值、字段类型、默认值与范围。3D 方块项目返回 `kind: "voxel"`、入口场景 ID 和修订，并检查地形及材质。`project play` 与 `project export` 用于二维工程，遇到 3D 场景返回 `unsupported_scene_kind`。
 
@@ -91,6 +93,10 @@ OPS-01 确定平台操作的公共语义。GUI、CLI 与 Agent 将参数转成�
 ## 事务、撤销与外部副作用
 
 现代工作台可撤销、重做本次打开项目以来的最近 32 次场景结构修改和属性保存。每次撤销或重做也是一次保存，修订递增。保存新改动后清空重做记录，重新打开项目后开始新的操作历史。
+
+通过 `project request` 调用 `scene.field.set` 或 `scene.field.preview` 时，可用 `input.expected_value` 声明最初读取到的字段值。预览与提交都会核对该值。若外部修改了同一字段，即使清单修订号相同也返回 `scene_content_conflict`。工作台的二维属性保存携带该值，可通过「项目 → 重新载入项目」读取最新状态。
+
+`resource.field.set` 和 `resource.field.preview` 也接受 `input.expected_value`。工作台提交顶层整数修改时携带预览中的原值。外部编辑改过同一字段会返回 `project_content_conflict`，定位到文件和字段。重新预览后可继续提交，其余字段按磁盘上的内容保留。
 
 CLI 的 `set-scene-field` 与 `edit-entity` 可在参数末尾追加 `--capture-change`。发生修改时额外返回 `scene_change`，包含 `project_id`、`scene_id`、`resource_path` 和场景文件的 `before`、`after` 字节文本。将这一对象作为 UTF-8 JSON 从标准输入传给 `project restore-scene DIRECTORY REVISION`。撤销时交换 `before`、`after`，重做时使用原对象。恢复会核对项目和入口资源身份、修订及当前场景字节。
 

@@ -10,6 +10,10 @@ from zipfile import ZipFile
 METADATA_SHA1 = "fba9f7833e858a1257d810d21a3a9e3c967f9077"
 REGISTRIES = ("block", "item", "entity_type", "mob_effect", "villager_profession")
 STRUCTURES = ("bastion", "end_city", "village")
+SYSTEM_REGISTRIES = ("enchantment", "potion", "recipe_type", "recipe_serializer")
+SYSTEM_BLOCKS = ("comparator", "repeater", "piston", "sticky_piston", "rail", "powered_rail",
+                 "water", "lava", "fire", "brewing_stand")
+SYSTEM_DATA = ("recipes", "advancements", "loot_tables", "tags")
 OBSERVATIONS = {
     "bread_recipe": "recipes/bread.json",
     "coal_ore_loot": "loot_tables/blocks/coal_ore.json",
@@ -77,6 +81,14 @@ def inspect(root):
         ),
         "archive_indicators": {key: "data/minecraft/" + value in paths
                                for key, value in OBSERVATIONS.items()},
+        "system_catalogs": {
+            "registry_entries": {name: len(registry[f"minecraft:{name}"]["entries"])
+                                 for name in SYSTEM_REGISTRIES},
+            "block_states": {name: len(blocks[f"minecraft:{name}"]["states"])
+                             for name in SYSTEM_BLOCKS},
+            "data_files": {name: sum(path.startswith(f"data/minecraft/{name}/") and path.endswith(".json")
+                                     for path in paths) for name in SYSTEM_DATA},
+        },
     }
 
 

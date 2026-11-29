@@ -30,3 +30,5 @@ Windows 工作台的原生窗口中，天空色从 `#87BCE8` 切到 `#857EAC`，
 [样品生成与复跑](../../examples/w16-delivery/README.md)会创建两个工程、四份 Windows 包，以及 `report.json` 和 `agent-receipts.json`。本机另留原生窗口截图。此次选跑插件宿主、工坊、种子地形、行为、共享操作、两类工作台启动和独立导出共 8 项现有检查。
 
 W12–W16 的发起人验收仍有一个人工步骤。同一行为由发起人分别通过代码、节点和 AI 改一次。行为样例与操作入口见 [W11 行为往返](../../examples/shared-behavior/README.md) 及 [W16 适配器复跑](../../examples/w16-delivery/README.md)。
+
+11 月 29 日加上 `behavior.parameter.set`。代码和节点图共用参数编辑、预览、修订和原值冲突检查。Windows 将「滑翔规则」的 `cruise` 从 8 改为 6，代码、节点和经确认的离线适配器三条路径经过 5 步后均为 `speed=6` 和 `x=-72`。发起人的亲手操作结果待回传。 [同一参数的受控修改](../../examples/shared-behavior/README.md#同一参数的受控修改)

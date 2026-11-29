@@ -2,7 +2,7 @@
 
 ## 平台方向
 
-桌面优先，Windows、Linux、macOS 纳入首期架构和可行性研究；Web 是目标方向。首个实现平台、最低系统版本、设备要求和发布次序尚未确定，不承诺全部平台同时交付。
+WDS 优先提供桌面创作与独立游戏导出。《风园》用于验证浏览器试玩。下表列出 W32 工程预览已验证的环境和后续发行条件。
 
 ## Web 范围
 
@@ -14,10 +14,10 @@
 
 | 平台／能力 | 当前状态 | 需要的证据 |
 | --- | --- | --- |
-| Windows 桌面创作与运行 | 现代工作台支持二维和三维方块项目的创建、编辑、保存、试玩和 Windows x64 导出。CLI 可导出同一修订 | 第二台机器、正式后端选型和更多插件组合待验证 |
-| Linux 桌面创作与运行 | Ubuntu 24.04 x64 已原生构建 Qt 工作台与 CLI，通过行为复跑和 X11 图形样例 | 发行安装和实体机创作流程待验 |
-| macOS 桌面创作与运行 | macOS 15 arm64 已原生构建 Qt 工作台与 CLI，通过行为复跑和 Cocoa 图形样例 | 签名、分发及实体机创作流程待验 |
-| Web 游戏运行 | 范围评估中 | 浏览器、图形、资源加载、包体与输入限制 |
+| Windows x64 桌面创作与运行 | 可搬移 Qt 工作台，编辑、试玩与独立导出已在 Windows 11 本机验证 | 第二台 Windows、独立创作者与实体输入验收待补 |
+| Ubuntu 24.04 x64 桌面创作与运行 | 安装后运行 Qt 工作台与 CLI，从随包工程导出并通过 X11 图形冒烟 | 更多发行版、实体设备和公开分发待验 |
+| macOS 15 arm64 桌面创作与运行 | 安装后运行 Qt 工作台与 CLI，独立游戏通过 Cocoa 上的 Apple Software Renderer 图形冒烟 | 签名、公证、分发及实体机创作流程待验 |
+| Web 游戏运行 | Chrome 从静态 HTTP 加载《风园》的 WebAssembly 模块，完成 13 步回放与重开 | 其他项目、浏览器和输入设备待验 |
 | Web 编辑与远程访问 | 范围评估中 | 存储、权限、协议与功能差异 |
 
 ### W11 原生构建与运行证据
@@ -27,6 +27,10 @@ GitHub Actions 使用 Qt 6.8.3。在 Ubuntu 24.04 x64 的 Xvfb/X11 与 macOS 15 
 ### W24 远征验证
 
 Ubuntu 24.04 与 macOS 15 的 C++ CLI 构建和无界面回归通过，包含两条远征生成、回放和中断存档复验。图形启动和独立发行包在 Windows x64 验证。 [双平台回放](https://github.com/bailacking/worlddesign-studio/actions/runs/45088063465) · [工程验收](../project/w18-w24-expeditions.md)
+
+### W32 桌面与浏览器验证
+
+从三个桌面归档分别安装，打开随包《风园》，导出当前修订，检查发布锁、存档槽和图形启动。WebAssembly 试用包及 SDK 验收与浏览器回放一起记录。[W32 平台证据](../project/w25-w32-systems.md#w32-浏览器与插件-sdk) · [试用入口](../../README.md#快速体验)
 
 ## 发布要求
 
@@ -45,3 +49,9 @@ W7 的首个发行目标为 Windows 10 或更新的 x64 桌面环境，显卡驱
 - `licenses` 保留运行时许可和适用的项目素材许可。源项目根目录的可选 `LICENSE` 收录为 `licenses/project.txt`。可为单项资源添加 `<资源文件>.license.txt`，例如 `assets/courier.png.license.txt`。发布时随该资源收录到 `licenses/assets/<资源 ID>/notice.txt`。
 
 导出只读源项目，用临时同级目录准备和校验，成功后一次性公布为新文件夹。单个文件上限 64 MiB，锁清单上限 16 MiB，锁定文件合计上限 256 MiB。导出动作保留已有文件夹。 [构建与运行](../engineering/development.md#导出-windows-x64-游戏)
+
+### 桌面发布包
+
+W32 将 Windows 的修订绑定、资源闭包和 SHA-256 发布锁扩展到 Ubuntu 24.04 x64（X11）和 macOS 15 arm64（Cocoa）。用 `-DWDS_BUILD_POSIX_PLAYER=ON` 构建 `wds_player` 和 `wds_cli`，安装 `Tools` 与 `NativeRuntime` 组件。启用 Qt 工作台时，`Workbench` 组件也携带本机运行套件。Linux 构建依赖 X11 开发库和 OpenSSL 3 Crypto，macOS 构建使用系统框架。发布锁记录实际链接的系统库。
+
+工作台通过「项目」菜单导出当前保存修订。CLI 语法为 `wds_cli project export PROJECT REVISION TARGET NEW_DIRECTORY`，其中 `TARGET` 是 `linux-x64` 或 `macos-arm64`。从终端运行导出目录中的 `./Play`。`./Play --check` 校验发布锁、场景和规则。Linux 播放器使用 OpenGL 3.3，macOS 播放器使用 OpenGL 2.1。macOS 原型以可执行目录交付，签名和公证在发行阶段处理。Windows 仍使用 [Play.exe](#windows-x64-发布包)。
