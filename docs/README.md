@@ -32,7 +32,7 @@
 - [质量与验证](engineering/quality.md)：契约测试、故障矩阵、平台证据和可玩性验收。
 - [技术评估](engineering/technical-evaluation.md)：C++ 核心的选定理由、工具链与依赖调研、进入编码的条件。
 - [平台建设总纲](project/platform-plan.md)：平台边界、优先级和首个可用版本。
-- [实施路线](project/roadmap.md)汇总 W1–W24 交付和各阶段放行条件。
+- [实施路线](project/roadmap.md)汇总 W1–W32 的交付、证据和待签收项。
 - [W16 双类型交付](project/w16-shared-delivery.md)记录 Windows 独立试玩、人工续编、插件回退和 AI 接手。
 - [W17 世界与生态](project/w17-world-ecology.md)记录群系、村落、生态刷新和角色重放。
 - [W18–W24 原创远征](project/w18-w24-expeditions.md)记录连续玩法、跨世界存档、规模试演和平台验证。

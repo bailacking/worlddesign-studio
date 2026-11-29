@@ -148,7 +148,7 @@ Java 1.16.5 已盘点的方块、物品、实体、效果和职业合计 1,894 �
 | 生存、制作与章节 | `living_systems` 在两种种子跑同一 26 步路线，并检查铭纹对战、耐久与按模式筛选配方。芦风博物队验证跨地区存档交接。 | 历史 DLC 内容矩阵与更多角色规则。 |
 | 多人、输入与存档 | `w15_tls_lab` 检查两个 TLS 客户端、跨世界快照、邀请校验和服务重启。远征测试验证改键后续玩，Windows 安装包验证存档槽切换及损坏保护。 | 局域网多设备、重映射键位与菜单的真机操作。 |
 | 协作与恢复 | `project_collaboration` 对照 Git 工作树、二进制冲突保留、多资源三方合并、整批撤销和中断恢复。工作台实测逐字段选择版本、撤销和重做。 | 更多外部编辑组合。 |
-| 桌面构建与发行 | GitHub Actions 在三个系统运行已安装 CLI、代表项目及工作台离屏视口。Windows 另验独立游戏发行包。 | 三桌面净机安装和实际输入。 |
+| 桌面构建与发行 | 三个系统运行已安装工作台和 CLI，均从《风园》导出并核查独立包。 | 公开发行和实体设备输入。 |
 | Web 与插件 | 风园在 Chrome 中独立用 WebAssembly 回放。安装后的 SDK 验证源码插件和原生配色动态库的替换、恢复和兼容诊断。 | 持续 Web 托管及第三方模块的安装和生命周期。 |
 
 历史《饥荒》PC 单机版本按缺证登记。上面的 WDS 验收入口用于重现已有实现，两款参考的全系统候选及完整覆盖分母仍待交付。
@@ -157,7 +157,7 @@ Java 1.16.5 已盘点的方块、物品、实体、效果和职业合计 1,894 �
 
 ## W32 浏览器与插件 SDK
 
-Ubuntu、macOS 和 Windows 的验收均使用安装后的 CLI 运行 `examples/w25-lab/verify.py`，覆盖同一套电路、方块工场及远征样例。三个平台以相同的 Qt 版本离屏打开二维、方块、方块工场和行为场景。Windows 另验独立发行包和远征存档槽。净机桌面发行和设备输入另行验收。
+Ubuntu、macOS 和 Windows 均用安装后的 CLI 运行 `examples/w25-lab/verify.py`，覆盖电路、方块工场和远征样例。三个平台用同一 Qt 版本离屏打开二维、方块、方块工场及行为场景。净机公开发行和实体设备输入另行验收。
 
 11 月 29 日，WDS 在 Windows x64、Ubuntu 24.04 x64 和 macOS 15 arm64 具备本机发布套件。三平台均以安装后的工作台 CLI 导出《风园》，在独立包校验发布锁、重开和切换存档槽。Ubuntu 在 Xvfb 执行 OpenGL 3.3 图形冒烟，macOS 在 Apple Software Renderer 上执行 OpenGL 2.1 图形冒烟。Windows 从 CI 压缩包解到带中文和空格的独立目录，移除开发工具搜索路径后打开工作台，再导出并原生渲染同一工程。 [三桌面安装与导出](https://github.com/bailacking/worlddesign-studio/actions/runs/46242384885) · [浏览器、SDK 和 Windows 独立包](https://github.com/bailacking/worlddesign-studio/actions/runs/46242384903)
 

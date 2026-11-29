@@ -18,7 +18,7 @@ python scripts/check_docs.py
 python scripts/check_workbench_theme.py
 ```
 
-C++ 在同一工作流配置了 Linux 的默认构建、CTest、clang-format 和 clang-tidy 检查。Windows 工作台任务使用 MSVC x64 和 Qt 6.8.3 构建，通过 `workbench_smoke` 启动实际工作台，离屏打开入口工程并检查视口。工作台完整的导入、修改、保存重开与导出另在 W8 集中本机验收。 [开发指南](development.md#运行现代工作台) · [W8 验收](../project/w8-acceptance.md)
+C++ 在 **Quality** 工作流配置了 Linux 的默认构建、CTest、clang-format 和 clang-tidy。Windows、Ubuntu 和 macOS 的任务使用 Qt 6.8.3 验证安装目录迁移、工作台编辑和《风园》导出。**Expedition replay** 检查两款原创候选、Windows 独立包、插件 SDK 和 Chrome 中的 WebAssembly 试玩。人工续编、双机和参考版本对照按逐周记录签收。[开发指南](development.md#运行现代工作台) · [W25–W32 验收](../project/w25-w32-systems.md)
 
 ## 长期维护
 

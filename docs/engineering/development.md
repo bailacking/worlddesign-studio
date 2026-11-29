@@ -72,7 +72,7 @@ Visual Studio 2022 生成器可作备选，本轮统一使用 Ninja。实测版�
 
 源码使用 UTF-8。MSVC 构建选项包含 `/utf-8`，避免依赖系统代码页。
 
-Linux CI 已通过已合并基线的默认构建与测试。现代工作台的 Linux 和 macOS 原生运行仍需验证。 [质量检查](quality.md#当前自动检查)
+Linux CI 执行默认核心构建与测试。现代工作台在 Windows、Ubuntu 和 macOS 各有安装与导出检查。[质量检查](quality.md#当前自动检查)
 
 ## 运行 M0 样例
 
@@ -214,13 +214,15 @@ Copy-Item -Recurse examples/scene-motion build/studio-demo
 ./build/studio/wds_studio_modern.exe build/studio-demo
 ```
 
-选中 `marker`，修改 **X 速度** 并点击 **保存属性**。界面显示新修订后，点击 **试玩** 和 **停止**。一轮可保存一个字段，未保存改动可在 **项目** 菜单放弃。停靠面板与窗口布局在关闭后保留。运行目录中需同时有 `wds_cli.exe` 和 Qt 运行库。上述命令用于本地开发，编辑器发行包由 SHIP-05 完成。 [工作台规格](../architecture/workbench.md)
+选中 `marker`，修改 **X 速度** 并点击 **保存属性**。界面显示新修订后，点击 **试玩** 和 **停止**。一轮可保存一个字段，未保存改动可在 **项目** 菜单放弃。停靠面板与窗口布局在关闭后保留。运行目录中需同时有 `wds_cli.exe` 和 Qt 运行库。[工作台规格](../architecture/workbench.md)
 
 工作台默认使用简体中文。在 **设置 → 界面语言**（英文界面为 **Settings → Interface Language**）选择语言，点击 **应用** 即时切换。语言设置随下次启动恢复。工作台翻译随程序编译，`translations/qt_zh_CN.qm` 用于 Qt 文件选择等标准控件。
 
 Windows、Ubuntu 和 macOS 共用工作台冒烟。将 Qt 的 `bin` 加入 `PATH` 后，运行 `ctest --test-dir build/studio -R '^workbench_.*smoke$' --output-on-failure`。测试离屏打开「礁灯投递」「方块工坊」「大帅的方块世界」和行为场景并绘制视口。Ubuntu 和 macOS 也用 Qt 6.8.3 从源码构建，配置时用 `-DQt6_DIR=<Qt6Config.cmake 所在目录>` 指定已安装的桌面 SDK。
 
-工作台安装组件包含项目 CLI 和 Qt 运行依赖。用 `cmake --install build/studio --component Workbench --prefix build/studio-installed --config Release` 安装。Windows、Ubuntu 从安装目录的 `bin` 启动工作台。macOS 可打开安装目录下的 `wds_studio_modern.app`。也可以执行 `python scripts/launch.py studio --build build/studio-installed`。
+在 Ubuntu 24.04 x64 或 macOS 15 arm64 的构建中加上 `-DWDS_BUILD_POSIX_PLAYER=ON`，即可随工作台构建原生独立播放器。Ubuntu 构建需具备 X11、OpenGL 和 OpenSSL 3 Crypto 开发依赖。目标及运行要求见 [桌面发布包](../architecture/platforms.md#桌面发布包)。
+
+用 `cmake --install build/studio --component Workbench --prefix build/studio-installed --config Release` 安装工作台、CLI、Qt 运行依赖和代表工程。Ubuntu 与 macOS 在启用播放器时附带本机运行套件。Windows 从单独的播放器构建安装 `WindowsRuntime`，再把其安装结果的 `bin/wds-runtime` 放入工作台安装目录的 `bin`。Windows 和 Ubuntu 从 `bin` 启动工作台，macOS 打开 `wds_studio_modern.app`。也可执行 `python scripts/launch.py studio --build build/studio-installed`。
 
 运行 `ctest --test-dir build/studio -R '^workbench_install$' --output-on-failure` 验证安装目录迁移。测试剥离构建时 Qt 路径，打开方块场景，在二维示例副本中将属性面板的 X 速度从 8 改为 31，并用安装后的 CLI 重新读取修订 1。
 

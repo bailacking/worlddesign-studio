@@ -2,11 +2,11 @@
 
 ## 当前阶段
 
-WDS 以通用游戏开发平台为交付主体。已验证的 C++ 工程、插件、资源操作和方块样例见 [前期原型与验证](prototype-baseline.md)。当前优先贯通从 [桌面工作台](../architecture/workbench.md)编辑、试玩到 Windows 独立交付的路径。阶段任务见 [开发任务](development-tasks.md)，多人认领与合并顺序见 [并行开发计划](parallel-delivery.md)。
+WDS 以通用游戏开发平台为交付主体。当前工程预览覆盖 Windows、Ubuntu 与 macOS 的工作台和独立游戏导出，以及《风园》的 WebAssembly 试玩。阶段任务见 [开发任务](development-tasks.md)，多人认领与合并顺序见 [并行开发计划](parallel-delivery.md)。
 
 逐周交付与验收以 [50 周开发计划](50-week-plan.md)为准。W4 已更新全量工作量与日期情景，50 周仍为冲刺目标。 [工期更新](w4-benchmarks.md#工期更新)
 
-W1–W24 已合入主线。W25–W32 的实现和验收更新集中在 PR #13，汇总验收目标为北京时间 2026 年 11 月 29 日 22:00。当前证据包含开发机构建、三桌面 CI、浏览器回放和原创候选计时。独立创作者、双实体设备、发起人操作及历史构建的结果随实际回执更新。 [W25–W32 验收](w25-w32-systems.md) · [PR #13](https://github.com/bailacking/worlddesign-studio/pull/13)
+W1–W32 的阶段实现已纳入主线，W25–W32 通过 PR #13 集成。汇总验收目标为北京时间 2026 年 11 月 29 日 22:00。已记录三桌面导出、浏览器回放和原创候选计时。独立创作者、双实体设备、发起人操作和历史构建取证按下表登记。[W25–W32 验收](w25-w32-systems.md) · [PR #13](https://github.com/bailacking/worlddesign-studio/pull/13)
 
 Windows 工作台与 CLI 已贯通二维和三维方块项目的创建、编辑、试玩、独立导出和续编。首款小游戏与创作者练习包已准备交接，另一位创作者和第二台 Windows 机器待签收。 [W8 验收](w8-acceptance.md) · [W16 双类型交付](w16-shared-delivery.md)
 
