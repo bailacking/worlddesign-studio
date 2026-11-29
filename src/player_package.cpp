@@ -51,7 +51,7 @@ Lock lock_slot(const fs::path& path) {
   const auto handle =
       open(path.c_str(), O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, S_IRUSR | S_IWUSR);
   if (handle == no_lock) return no_lock;
-  struct stat info{};
+  struct stat info {};
   if (fstat(handle, &info) == 0 && S_ISREG(info.st_mode) && flock(handle, LOCK_EX | LOCK_NB) == 0)
     return handle;
   close(handle);
@@ -179,7 +179,7 @@ int play_package(std::string_view option) {
   }
   const bool played = scene.voxel_scene ? wds::player::play_voxel(*scene.voxel_scene, nullptr)
                                         : wds::player::play_scene(*scene.session, nullptr);
-  if (!played) return failure("Could not start graphics. The game requires OpenGL 3.3.");
+  if (!played) return failure("Could not start the game's OpenGL graphics.");
   return 0;
 }
 

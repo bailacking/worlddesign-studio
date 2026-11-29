@@ -5,7 +5,7 @@ if(NOT status STREQUAL "0")
   message(FATAL_ERROR "Project operation discovery failed")
 endif()
 set(expected_ids
-  behavior.convert circuit.replay expedition.recipes expedition.replay
+  behavior.convert behavior.parameter.set circuit.replay expedition.recipes expedition.replay
   project.create project.diff project.export project.imports project.index project.merge project.open
   project.play project.recover project.resources project.restore project.validate
   resource.field.preview resource.field.set resource.import.apply resource.import.preview
@@ -13,6 +13,7 @@ set(expected_ids
   scene.inspect scene.landscape.environment scene.landscape.sample scene.merge scene.navigate scene.palette.set scene.restore scene.tile.set scene.voxel.actuate scene.voxel.cart scene.voxel.dynamics
 )
 set(writers
+  behavior.parameter.set
   project.create project.merge project.recover project.restore resource.field.set resource.import.apply scene.field.set
   scene.character.set scene.entity.apply scene.merge scene.palette.set scene.restore scene.tile.set scene.voxel.actuate scene.voxel.dynamics
 )

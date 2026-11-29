@@ -270,6 +270,10 @@ Json dispatch(const fs::path& directory, std::string_view id, std::string_view m
     if (document == input.end()) throw InvalidInput{"/input/document"};
     return behavior::convert_document(text(input, "from"), text(input, "to"), *document);
   }
+  if (id == "behavior.parameter.set")
+    return Json::parse(field_result_json(edit_behavior_parameter(
+        directory, revision, text(input, "name"), number<behavior::Value>(input, "expected_value"),
+        number<behavior::Value>(input, "value"), apply, flag(input, "capture_change"))));
   if (id == "project.open" || id == "project.validate")
     return Json::parse(project_result_json(open_project(directory)));
   if (id == "project.resources")

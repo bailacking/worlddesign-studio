@@ -244,6 +244,42 @@ Json convert_document(std::string_view from, std::string_view to, const Json& do
   }
 }
 
+Json edit_parameter(std::string_view format, Json& document, std::string_view name, Value expected,
+                    Value value) {
+  if (!identifier(name)) return {{"code", "invalid_argument"}, {"location", "/input/name"}};
+  try {
+    const auto nodes = read_nodes(format, document);
+    const auto found = std::ranges::find_if(nodes, [&](const Json& node) {
+      return node["type"] == "param" && node["name"].get_ref<const std::string&>() == name;
+    });
+    if (found == nodes.end())
+      return {{"code", "unknown_behavior_parameter"}, {"location", "/behavior/document"}};
+    const auto index = static_cast<std::size_t>(found - nodes.begin());
+    const auto where = "/behavior" + location(format, index);
+    if ((*found)["value"] != expected)
+      return {{"code", "scene_content_conflict"}, {"location", where}};
+    if (expected != value) {
+      if (format == "graph") {
+        document["nodes"][index]["value"] = value;
+      } else {
+        // Update only the final token on the selected source line.
+        auto& source = document.get_ref<std::string&>();
+        std::size_t start = 0;
+        for (std::size_t line = 0; line < index; ++line) start = source.find('\n', start) + 1;
+        const auto tail = std::string_view(source).substr(start);
+        const auto raw = tail.substr(0, tail.find('\n'));
+        constexpr std::string_view space = " \t\r";
+        const auto end = raw.find_last_not_of(space);
+        const auto begin = raw.find_last_of(space, end) + 1;
+        source.replace(start + begin, end - begin + 1, std::to_string(value));
+      }
+    }
+    return {{"code", "ok"}, {"location", where}};
+  } catch (const DocumentError& error) {
+    return {{"code", error.code}, {"location", "/behavior" + error.location}};
+  }
+}
+
 void Program::dispatch(Event event, Values& state) const {
   const auto read = [&](const Operand& operand) -> Value {
     if (const auto* literal = std::get_if<Value>(&operand)) return *literal;

@@ -1324,6 +1324,26 @@ FieldResult merge_project_scene(const SceneVersion& current, const SceneVersion&
   }
 }
 
+FieldResult edit_behavior_parameter(const fs::path& root, std::uint64_t revision,
+                                    std::string_view name, behavior::Value expected,
+                                    behavior::Value value, bool apply, bool capture_change) {
+  return edit_scene_file(
+      root, revision, {{"version", 4}}, apply, capture_change, [&](Json& scene) -> FieldResult {
+        const auto document = scene.find("behavior");
+        if (document == scene.end()) return {"invalid_behavior", "/behavior"};
+        if (!document->is_object() || !document->contains("format") ||
+            !(*document)["format"].is_string() || !document->contains("document"))
+          return {"invalid_behavior", "/behavior"};
+        const auto result =
+            behavior::edit_parameter((*document)["format"].get_ref<const std::string&>(),
+                                     (*document)["document"], name, expected, value);
+        const auto code = result["code"].get<std::string>();
+        const auto location = result["location"].get<std::string>();
+        if (code != "ok") return {code, location};
+        return {code, location, {}, expected, value, expected != value};
+      });
+}
+
 FieldResult restore_scene(const fs::path& root, std::uint64_t revision, std::string_view request) {
   const FieldResult invalid{"invalid_argument", "/input"};
   if (request.size() > max_scene_restore_request) return invalid;
@@ -2477,7 +2497,7 @@ Json build_operation_specs() {
   add("project.export", "project export DIRECTORY REVISION TARGET DESTINATION", false,
       {{"directory", "path"},
        {"expected_revision", "integer"},
-       {"target", "windows-x64"},
+       {"target", "native platform: windows-x64 | linux-x64 | macos-arm64"},
        {"destination", "new directory outside the project"}},
       export_errors);
   operations.back()["writes_destination"] = true;
@@ -2512,6 +2532,16 @@ Json build_operation_specs() {
                          {"expected_value", "optional integer matching the current field value"}};
   auto field_errors = scene_errors;
   field_errors.push_back("scene_content_conflict");
+  auto parameter_errors = field_errors;
+  parameter_errors.push_back("unknown_behavior_parameter");
+  add("behavior.parameter.set", "project request DIRECTORY", true,
+      {{"directory", "path"},
+       {"expected_revision", "integer"},
+       {"name", "parameter name in code or graph"},
+       {"expected_value", "current integer value"},
+       {"value", "new integer value"},
+       {"capture_change", "optional boolean"}},
+      parameter_errors);
   add("scene.field.preview", "project preview-scene-field DIRECTORY ENTITY FIELD REVISION VALUE",
       false, scene_input, field_errors);
   add("scene.field.set", "project set-scene-field DIRECTORY ENTITY FIELD REVISION VALUE", true,
@@ -2621,7 +2651,7 @@ Json build_operation_specs() {
         id == "resource.import.apply" || id == "scene.tile.set" || id == "scene.palette.set" ||
         id == "scene.character.set" || id == "scene.voxel.actuate" ||
         id == "scene.voxel.dynamics" || id == "scene.merge" || id == "project.merge" ||
-        id == "project.restore") {
+        id == "project.restore" || id == "behavior.parameter.set") {
       operation["modes"] = {"preview", "apply", "cancel"};
     } else if (id.ends_with(".preview")) {
       operation["modes"] = {"preview"};

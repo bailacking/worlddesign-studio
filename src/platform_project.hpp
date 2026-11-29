@@ -207,6 +207,9 @@ FieldResult edit_entity(const std::filesystem::path& directory, const EntityEdit
                         bool capture_change = false);
 FieldResult restore_scene(const std::filesystem::path& directory, std::uint64_t revision,
                           std::string_view request);
+FieldResult edit_behavior_parameter(const std::filesystem::path& directory, std::uint64_t revision,
+                                    std::string_view name, behavior::Value expected,
+                                    behavior::Value value, bool apply, bool capture_change);
 inline constexpr std::size_t max_scene_restore_request = 16 * 1024 * 1024;
 std::string scene_result_json(const SceneResult& result, bool include_fields = false);
 std::string field_result_json(const FieldResult& result);

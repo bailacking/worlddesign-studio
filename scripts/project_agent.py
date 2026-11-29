@@ -13,6 +13,7 @@ from project_workflow import invoke
 
 WRITE_OPERATIONS = frozenset(
     {
+        "behavior.parameter.set",
         "resource.field.set",
         "scene.field.set",
         "scene.entity.apply",
