@@ -139,7 +139,7 @@ Codex 并行承担 WKB-01、WKB-03、EDT-03A 和 EDT-03B。先合入窗口骨架
 | AUT-05 | 核心 | AUT-04、WKB-13 | src/studio/agent/ | 工作台可查看、批准和接管操作，实际改动可回溯 |
 | SHIP-01 | 核心 | KIT-02、SIM-01、PRD-08 | src/project_export.*、cmake/windows-x64-runtime.json | W7 按修订、入口、资源闭包和 Windows x64 内置插件生成依赖锁 |
 | SHIP-02 | 实现 | SHIP-01 | src/project_export.cpp | W7 收集入口资源闭包和适用许可，保持包内资源相对路径 |
-| SHIP-03 | 核心 | SIM-02、SIM-09、SHIP-01 | src/player_windows.cpp、src/player_preview.cpp | W7 播放器从独立目录加载包内游戏，存档仍由 SIM-09 接入 |
+| SHIP-03 | 核心 | SIM-02、SIM-09、SHIP-01 | src/player_package.cpp、src/player_preview.cpp | 播放器从独立目录加载包内游戏，存档仍由 SIM-09 接入 |
 | SHIP-04 | 核心 | SHIP-02、SHIP-03 | src/project_export.cpp、src/cli.cpp | W7 工作台和 CLI 共享 Windows 导出，W8 在第二台机器验收 |
 | SHIP-05 | 核心 | WKB-01、WKB-13 | src/studio/、构建配置 | 交付独立工作台包及依赖清单，能打开用户已有项目 |
 | SHIP-06 | 实现 | SHIP-04、KIT-05 | src/export/platforms/ | 为已选平台接入发布适配，给出同一项目的启动证据 |

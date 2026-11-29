@@ -45,3 +45,9 @@ W7 的首个发行目标为 Windows 10 或更新的 x64 桌面环境，显卡驱
 - `licenses` 保留运行时许可和适用的项目素材许可。源项目根目录的可选 `LICENSE` 收录为 `licenses/project.txt`。可为单项资源添加 `<资源文件>.license.txt`，例如 `assets/courier.png.license.txt`。发布时随该资源收录到 `licenses/assets/<资源 ID>/notice.txt`。
 
 导出只读源项目，用临时同级目录准备和校验，成功后一次性公布为新文件夹。单个文件上限 64 MiB，锁清单上限 16 MiB，锁定文件合计上限 256 MiB。导出动作保留已有文件夹。 [构建与运行](../engineering/development.md#导出-windows-x64-游戏)
+
+### 桌面发布包
+
+W32 将 Windows 的修订绑定、资源闭包和 SHA-256 发布锁扩展到 Ubuntu 24.04 x64（X11）和 macOS 15 arm64（Cocoa）。用 `-DWDS_BUILD_POSIX_PLAYER=ON` 构建 `wds_player` 和 `wds_cli`，安装 `Tools` 与 `NativeRuntime` 组件。启用 Qt 工作台时，`Workbench` 组件也携带本机运行套件。Linux 构建依赖 X11 开发库和 OpenSSL 3 Crypto，macOS 构建使用系统框架。发布锁记录实际链接的系统库。
+
+工作台通过「项目」菜单导出当前保存修订。CLI 语法为 `wds_cli project export PROJECT REVISION TARGET NEW_DIRECTORY`，其中 `TARGET` 是 `linux-x64` 或 `macos-arm64`。从终端运行导出目录中的 `./Play`。`./Play --check` 校验发布锁、场景和规则。正常运行需要 OpenGL 3.3。macOS 原型以可执行目录交付，签名和公证在发行阶段处理。Windows 仍使用 [Play.exe](#windows-x64-发布包)。

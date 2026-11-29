@@ -50,6 +50,7 @@
 #include "output_panel.hpp"
 #include "palette_dialog.hpp"
 #include "platform_project.hpp"
+#include "project_export.hpp"
 #include "resource_panel.hpp"
 #include "scene_tree.hpp"
 #include "theme/theme.hpp"
@@ -61,6 +62,14 @@ namespace wds::studio {
 namespace {
 
 QString argument(qint64 number) { return QString::number(number); }
+
+QString export_platform() {
+  using platform::native_export_target;
+  if (native_export_target == "windows-x64") return QStringLiteral("Windows x64");
+  if (native_export_target == "linux-x64") return QStringLiteral("Linux x64");
+  if (native_export_target == "macos-arm64") return QStringLiteral("macOS arm64");
+  return {};
+}
 
 QString file_kind(const QString& path) {
   const auto extension = QFileInfo(path).suffix().toLower();
@@ -200,9 +209,7 @@ class Workbench final : public QMainWindow {
     import_ = project_menu_->addAction(QString{}, this, &Workbench::importResource);
     merge_ = project_menu_->addAction(QString{}, this, &Workbench::mergeProjectResources);
     export_ = project_menu_->addAction(QString{}, this, &Workbench::exportGame);
-#ifndef Q_OS_WIN
-    export_->setVisible(false);
-#endif
+    export_->setVisible(!platform::native_export_target.empty());
     clear_cache_ = project_menu_->addAction(QString{}, this, &Workbench::clearThumbnailCache);
     recover_ = project_menu_->addAction(QString{}, this, &Workbench::recoverProject);
     operations_ = project_menu_->addAction(QString{}, this, &Workbench::showOperations);
@@ -407,7 +414,7 @@ class Workbench final : public QMainWindow {
     revert_->setText(tr("Discard Property Draft"));
     import_->setText(tr("Import Resource…"));
     merge_->setText(tr("Merge Resources…"));
-    export_->setText(tr("Export for Windows x64…"));
+    export_->setText(tr("Export for %1…").arg(export_platform()));
     clear_cache_->setText(tr("Clear Thumbnail Cache"));
     recover_->setText(tr("Recover Project…"));
     operations_->setText(tr("Available Operations…"));
@@ -762,9 +769,11 @@ class Workbench final : public QMainWindow {
 
     bool accepted = false;
     const auto name =
-        QInputDialog::getText(this, tr("Export for Windows x64"),
+        QInputDialog::getText(this, tr("Export for %1").arg(export_platform()),
                               tr("New folder for revision %1").arg(*revision_), QLineEdit::Normal,
-                              project_id_ + "-win64-r" + argument(*revision_), &accepted)
+                              project_id_ + '-' + export_platform().toLower().replace(' ', '-') +
+                                  "-r" + argument(*revision_),
+                              &accepted)
             .trimmed();
     if (!accepted) return;
     if (name.isEmpty() || name.contains('/') || name.contains('\\') || name.contains(':') ||
@@ -778,7 +787,8 @@ class Workbench final : public QMainWindow {
     setStatus(QT_TR_NOOP("Exporting revision %1…"), {argument(*revision_)});
     bridge_.request(
         root_, "project.export", "apply", revision_,
-        {{"target", "windows-x64"}, {"destination", destination}},
+        {{"target", QString::fromStdString(std::string(platform::native_export_target))},
+         {"destination", destination}},
         [this](const QJsonObject& result) {
           setBusy(false);
           if (result.value("code") != "ok") {
@@ -791,7 +801,8 @@ class Workbench final : public QMainWindow {
                   {},
                   "info"});
           QMessageBox notice(QMessageBox::Information, tr("Export Complete"),
-                             tr("Open Play.exe from the exported folder to run the game."),
+                             tr("Open %1 from the exported folder to run the game.")
+                                 .arg(QString::fromLatin1(platform::native_player_name)),
                              QMessageBox::Close, this);
           auto* show = notice.addButton(tr("Open Folder"), QMessageBox::ActionRole);
           notice.exec();

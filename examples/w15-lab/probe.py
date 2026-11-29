@@ -112,11 +112,11 @@ def server(exe, surface, cavern, save, *flags):
 
 
 class Client:
-    def __init__(self, port, ticket=None, *, context=None, invite=None):
-        self.connection = socket.create_connection(("127.0.0.1", port), timeout=4)
+    def __init__(self, port, ticket=None, *, context=None, invite=None, address="127.0.0.1"):
+        self.connection = socket.create_connection((address, port), timeout=4)
         try:
             if context is not None:
-                self.connection = context.wrap_socket(self.connection, server_hostname="127.0.0.1")
+                self.connection = context.wrap_socket(self.connection, server_hostname=address)
             self.stream = self.connection.makefile("rb")
         except Exception:
             self.connection.close()

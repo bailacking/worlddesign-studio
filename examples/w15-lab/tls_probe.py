@@ -13,20 +13,23 @@ import tempfile
 from probe import Client, encoded, server, templates
 
 
-def credentials(folder):
+def credentials(folder, address="127.0.0.1"):
     certificate = folder / "server.pem"
     key = folder / "server-key.pem"
     if os.name == "nt":
-        environment = {**os.environ, "WDS_TEST_CERT": str(certificate), "WDS_TEST_KEY": str(key)}
+        environment = {
+            **os.environ, "WDS_TEST_CERT": str(certificate), "WDS_TEST_KEY": str(key),
+            "WDS_TEST_ADDRESS": address,
+        }
         subprocess.run(
             ["pwsh", "-NoProfile", "-NonInteractive", "-Command", r"""
 $ErrorActionPreference = 'Stop'
 $rsa = [System.Security.Cryptography.RSA]::Create(2048)
 $request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new(
-  'CN=127.0.0.1', $rsa, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+  "CN=$env:WDS_TEST_ADDRESS", $rsa, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
   [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
 $san = [System.Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
-$san.AddIpAddress([System.Net.IPAddress]::Loopback)
+$san.AddIpAddress([System.Net.IPAddress]::Parse($env:WDS_TEST_ADDRESS))
 $request.CertificateExtensions.Add($san.Build())
 $cert = $request.CreateSelfSigned(
   [DateTimeOffset]::UtcNow.AddMinutes(-5), [DateTimeOffset]::UtcNow.AddDays(1))
@@ -38,7 +41,7 @@ $cert = $request.CreateSelfSigned(
         config = folder / "openssl.cnf"
         config.write_text(
             "[req]\nprompt = no\ndistinguished_name = dn\nx509_extensions = extensions\n"
-            "[dn]\nCN = 127.0.0.1\n[extensions]\nsubjectAltName = IP:127.0.0.1\n",
+            f"[dn]\nCN = {address}\n[extensions]\nsubjectAltName = IP:{address}\n",
             encoding="ascii",
         )
         subprocess.run(

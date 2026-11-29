@@ -65,7 +65,7 @@ OPS-01 确定平台操作的公共语义。GUI、CLI 与 Agent 将参数转成�
 
 `project.play` 接收目录、预期修订号和运行步数（0 到 600），读取入口场景并返回修订、场景 ID、步数和实体状态。交互场景按空输入步进并额外返回 `outcome`，提前结束时报告实际执行步数。修订冲突返回当前修订号，场景和精灵诊断带资源相对路径及字段位置。该操作只读取源项目。 [场景与试玩会话](runtime.md#场景与试玩会话-v1)
 
-`project.export` 接收项目目录、预期修订、`windows-x64` 和新成品目录。成功返回实际修订、绝对目标路径以及收录的资源数。操作声明 `writes_project: false`、`writes_destination: true`。缺少本机运行套件或其中的文件时返回 `missing_runtime_dependency` 和缺件路径，文件与套件锁不一致返回 `invalid_runtime_dependency`，目标已存在返回 `target_exists`。 [Windows x64 发布包](platforms.md#windows-x64-发布包)
+`project.export` 接收项目目录、预期修订、本机支持的目标和新成品目录。目标为 `windows-x64`、`linux-x64` 或 `macos-arm64`，取决于构建平台和运行套件。成功返回实际修订、绝对目标路径以及收录的资源数。操作声明 `writes_project: false`、`writes_destination: true`。缺少本机运行套件或其中的文件时返回 `missing_runtime_dependency` 和缺件路径，文件与套件锁不一致返回 `invalid_runtime_dependency`，目标已存在返回 `target_exists`。 [桌面发布包](platforms.md#桌面发布包)
 
 `scene.inspect` 对应 `project scene DIRECTORY REVISION`。二维项目返回入口实体的初始值、字段类型、默认值与范围。3D 方块项目返回 `kind: "voxel"`、入口场景 ID 和修订，并检查地形及材质。`project play` 与 `project export` 用于二维工程，遇到 3D 场景返回 `unsupported_scene_kind`。
 

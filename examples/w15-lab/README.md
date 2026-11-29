@@ -27,3 +27,5 @@ ctest --test-dir build/w15 -R '^w15_runtime_lab$' --verbose
 客户端先验证 TLS 证书及其主机名或 IP，再按原换行 JSON 协议发送带 `invite` 的 `hello`。已加入的玩家用服务器签发的 `ticket` 重连。启用 `--read-only` 后，已有玩家可以读取快照，行动会被拒绝。
 
 使用 `ctest --test-dir build/w15 -R '^w15_tls_lab$' --verbose` 复跑。测试用临时证书在回环上验证 TLS、拒绝缺少或错误邀请、双客户端跨世界同步、重启后重连与只读存档。Windows 测试通过 PowerShell 7 生成临时证书，Ubuntu 和 macOS 用 OpenSSL 命令生成。
+
+要在两台设备上复跑，主机在可信局域网中以 `python examples/w15-lab/lan_accept.py host --server SERVER --address HOST_IPV4 --work NEW_DIRECTORY` 启动验证。只传递新目录下的 `guest` 子目录及本项目源码给第二台设备，并用 `python examples/w15-lab/lan_accept.py join --guest GUEST_DIRECTORY` 连接。两端会自动跨区和重连。客户机成功后在主机按 Enter，留存两端的 `host-result.json` 和 `guest-result.json`。测试仅监听传入的本机地址，默认端口为 `47829`。

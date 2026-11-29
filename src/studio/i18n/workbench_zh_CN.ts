@@ -132,7 +132,7 @@
         </message>
         <message>
             <source>unsupported_export_target</source>
-            <translation>当前入口只支持在 Windows 上导出 Windows x64</translation>
+            <translation>当前构建不支持该导出目标</translation>
         </message>
         <message>
             <source>invalid_field</source>
@@ -869,12 +869,12 @@
             <translation>已删除</translation>
         </message>
         <message>
-            <source>Export for Windows x64…</source>
-            <translation>导出 Windows x64…</translation>
+            <source>Export for %1…</source>
+            <translation>导出 %1…</translation>
         </message>
         <message>
-            <source>Export for Windows x64</source>
-            <translation>导出 Windows x64</translation>
+            <source>Export for %1</source>
+            <translation>导出 %1</translation>
         </message>
         <message>
             <source>Choose Export Parent</source>
@@ -901,8 +901,8 @@
             <translation>导出完成</translation>
         </message>
         <message>
-            <source>Open Play.exe from the exported folder to run the game.</source>
-            <translation>打开导出文件夹中的 Play.exe 即可运行游戏。</translation>
+            <source>Open %1 from the exported folder to run the game.</source>
+            <translation>打开导出文件夹中的 %1 即可运行游戏。</translation>
         </message>
         <message>
             <source>Open Folder</source>

@@ -2,6 +2,7 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,12 +41,17 @@ def test(cli, git_binary, root):
     put(left / MANIFEST, manifest)
     shutil.copytree(left, baseline)
 
+    # Keep the isolated fixture independent of launcher-injected Git configuration.
+    git_environment = os.environ.copy()
+    git_environment.pop("GIT_CONFIG_COUNT", None)
+    git_environment.pop("GIT_CONFIG_PARAMETERS", None)
+
     def git(repo, *args, expected=0):
         result = subprocess.run([
             git_binary, "-c", "user.name=WDS Fixture", "-c", "user.email=fixture@example.invalid",
             "-c", f"core.hooksPath={hooks}", "-c", "commit.gpgsign=false",
             "-C", repo, *args,
-        ], capture_output=True, timeout=20, check=False)
+        ], capture_output=True, timeout=20, check=False, env=git_environment)
         assert result.returncode == expected, result
         return result.stdout
 
